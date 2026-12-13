@@ -1,6 +1,6 @@
 # MekongRide — Interactive Data Structures Visualizer (Case 4)
 
-Interactive web demonstration of **Case 4: Who Gets the Next Ride? (MekongRide)** by **Sean Phirom (P2902712)**, synchronized with `MekongRideDemo.java` and `MekongRide_Presentation.pptx`.
+Interactive web demonstration of **Case 4: Who Gets the Next Ride? (MekongRide)**, synchronized with `MekongRideDemo.java` and `MekongRide_Presentation.pptx`.
 
 ## Live Demo
 
