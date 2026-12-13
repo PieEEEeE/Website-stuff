@@ -4,7 +4,7 @@ Interactive web demonstration of **Case 4: Who Gets the Next Ride? (MekongRide)*
 
 ## Live Demo
 
-- **GitHub Pages:** https://pieeeee.github.io/Website-stuff/
+- **GitHub Pages:** https://pieeeeee.github.io/Website-stuff/
 
 ## What's Inside
 
