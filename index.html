@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MekongRide — Interactive Tree, Queue &amp; Stack Visualizer (Case 4)</title>
+  <meta name="description" content="Interactive demonstration of Tree, Queue (FIFO), Stack (LIFO), Middle Cancellation (ArrayList vs. LinkedList), Big O complexity, and defensive Java edge cases for Case 4: MekongRide." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F4C81'/%3E%3Ccircle cx='16' cy='8' r='3' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='9' cy='23' r='3' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='23' cy='23' r='3' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M16 11v4m0 0-7 5m7-5 7 5' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.5"/>
+            <circle cx="6" cy="18" r="2.5"/>
+            <circle cx="18" cy="18" r="2.5"/>
+            <path d="M12 7.5v3.5m0 0L6 15.5m6-4.5l6 4.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <p class="brand-kicker">Case 4 &bull; Data Structures Live Demo</p>
+          <h1 class="brand-title">MekongRide: Who Gets the Next Ride?</h1>
+          <p class="brand-subtitle">Interactive walkthrough of Trees, Queues, Stacks, Middle Cancellation &amp; <code>MekongRideDemo.java</code></p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="author-tag">Sean Phirom &bull; P2902712</span>
+        <label class="speed-control" for="sim-speed">
+          Speed
+          <select id="sim-speed" aria-label="Simulation animation speed">
+            <option value="1">Normal</option>
+            <option value="1.8">Presentation (Slow)</option>
+            <option value="0.45">Fast</option>
+          </select>
+        </label>
+        <button id="btn-run-full-main" class="btn btn-primary btn-sm" type="button">
+          &#9654; Run Full main()
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-strip" role="tablist" aria-label="MekongRide demonstration sections">
+      <button id="tab-overview" class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">
+        <span class="tab-num">01</span> Match &amp; Story
+      </button>
+      <button id="tab-tree" class="tab-btn" role="tab" aria-selected="false" data-tab="tree">
+        <span class="tab-num">02</span> Job A: Tree
+      </button>
+      <button id="tab-queue" class="tab-btn" role="tab" aria-selected="false" data-tab="queue">
+        <span class="tab-num">03</span> Job B: Queue (FIFO)
+      </button>
+      <button id="tab-stack" class="tab-btn" role="tab" aria-selected="false" data-tab="stack">
+        <span class="tab-num">04</span> Job C: Stack (LIFO)
+      </button>
+      <button id="tab-twist" class="tab-btn" role="tab" aria-selected="false" data-tab="twist">
+        <span class="tab-num">05</span> The Twist
+      </button>
+      <button id="tab-analysis" class="tab-btn" role="tab" aria-selected="false" data-tab="analysis">
+        <span class="tab-num">06</span> Big O &amp; Edge Cases
+      </button>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <!-- ================================================================
+         TAB 1: OVERVIEW & TASK 1 — MATCH
+         ================================================================ -->
+    <section id="panel-overview" class="tab-panel active" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="story-banner">
+        <div>
+          <p class="story-kicker">Task 1 &mdash; Match &bull; Slide 1 &amp; Slide 2</p>
+          <h2 class="story-heading">Solving Heavy-Rain Dispatch &amp; Delivery with the Right Data Structures</h2>
+          <p class="story-text">
+            During heavy rain, hundreds of tuk-tuk requests arrive at once. Early passengers get served last,
+            zone fares fail without a commune-to-district map, and parcel drivers must return refused stops in
+            reverse order. Test each structure below to see why <strong>Tree</strong>, <strong>Queue</strong>,
+            and <strong>Stack</strong> solve Jobs A, B, and C &mdash; and why swapping them breaks the system.
+          </p>
+        </div>
+        <div class="story-pipeline">
+          <p class="pipeline-title">Presentation &amp; Java Execution Flow</p>
+          <ol class="pipeline-steps">
+            <li><span class="pipeline-idx">1</span> <span><strong>Match</strong> &mdash; Pick Tree, Queue, or Stack per job</span></li>
+            <li><span class="pipeline-idx">2</span> <span><strong>Draw</strong> &mdash; Trace Test Data 1, 2 &amp; 3 live</span></li>
+            <li><span class="pipeline-idx">3</span> <span><strong>Build</strong> &mdash; Synced <code>MekongRideDemo.java</code> + Console</span></li>
+            <li><span class="pipeline-idx">4</span> <span><strong>Analyze</strong> &mdash; Big O complexity &amp; limitations</span></li>
+            <li><span class="pipeline-idx">5</span> <span><strong>The Twist</strong> &mdash; Middle cancellation: Array vs Linked List</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Interactive Structure Matcher</p>
+          <h2 class="section-title">Why Each Choice Fits &mdash; And Why the Other Two Are Worse</h2>
+          <p class="section-desc">Click <strong>Tree</strong>, <strong>Queue</strong>, or <strong>Stack</strong> on any job to compare outcomes directly against Slide 2.</p>
+        </div>
+      </div>
+
+      <div class="match-grid" id="match-grid"></div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: JOB A — TREE (ZONE FARE LOOKUP)
+         ================================================================ -->
+    <section id="panel-tree" class="tab-panel" role="tabpanel" aria-labelledby="tab-tree">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Job A &bull; Slide 3, Slide 5 &amp; demoJobA()</p>
+          <h2 class="section-title">Service Area Tree &mdash; Zone-Based Fare Lookup</h2>
+          <p class="section-desc">
+            Hierarchical <code>AreaNode</code> structure (<code>City &rarr; Districts &rarr; Communes</code>).
+            Click any commune node or enter a lookup query to watch <code>findDistrictOfCommune()</code> traverse the tree step-by-step.
+          </p>
+        </div>
+        <div class="controls-group">
+          <span class="badge badge-blue">Known Path: O(h) = 2 steps</span>
+          <span class="badge badge-amber">Unindexed Scan: O(n)</span>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <div class="card">
+          <div class="controls-bar">
+            <div class="controls-group" style="flex: 1; min-width: 220px;">
+              <input id="tree-search-input" class="input-text" type="text" value="Commune 3" placeholder="e.g. Commune 3" aria-label="Commune name to look up" style="flex: 1; min-width: 140px;" />
+              <button id="btn-tree-lookup" class="btn btn-primary" type="button">Lookup Fare</button>
+            </div>
+            <div class="controls-divider"></div>
+            <div class="controls-group">
+              <button id="btn-tree-test3" class="btn btn-soft btn-sm" type="button">&#9654; Run Test 3 (Commune 3)</button>
+              <button id="btn-tree-reset" class="btn btn-sm" type="button">Reset Tree</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="tree-stage">
+              <svg id="tree-svg" class="tree-svg" viewBox="0 0 720 340" role="img" aria-label="MekongRide City Districts and Communes Tree"></svg>
+            </div>
+
+            <div class="preset-chips" aria-label="Quick lookup test cases">
+              <button class="chip" type="button" data-tree-query="Commune 3">Commune 3 ($3.00)</button>
+              <button class="chip" type="button" data-tree-query="Commune 1">Commune 1 ($2.00)</button>
+              <button class="chip" type="button" data-tree-query="  commune 6  ">"  commune 6  " (trim + case)</button>
+              <button class="chip chip-warn" type="button" data-tree-query="Commune 99">Commune 99 (Not Found)</button>
+              <button class="chip chip-warn" type="button" data-tree-query="__NULL__">null (Rejected)</button>
+              <button class="chip chip-warn" type="button" data-tree-query="   ">"   " (Blank)</button>
+            </div>
+
+            <div id="tree-status" class="status-callout">
+              <span class="status-main">Ready &mdash; Click any Commune node or press "Run Test 3 (Commune 3)".</span>
+              <span class="status-meta" id="tree-metrics">Depth h = 2 | Nodes scanned: 0</span>
+            </div>
+
+            <div class="tree-builder">
+              <span class="tree-builder-label">addChild() O(1):</span>
+              <select id="tree-parent-select" class="input-select" aria-label="Parent district for new commune"></select>
+              <input id="tree-new-commune" class="input-text" type="text" placeholder="e.g. Commune 7" aria-label="New commune name" style="width: 170px;" />
+              <button id="btn-tree-add-child" class="btn btn-sm" type="button">+ Add Commune</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="code-panel" aria-label="Synchronized Java code for Job A">
+          <div class="code-header">
+            <span class="code-filename">
+              <span class="code-dots"><span></span><span></span><span></span></span>
+              MekongRideDemo.java &mdash; Job A (Tree)
+            </span>
+            <span class="badge badge-blue">Lines 19&ndash;116</span>
+          </div>
+          <div class="code-body" id="code-tree"></div>
+          <div class="console-box">
+            <div class="console-header">
+              <span>Live Java Console (Job A)</span>
+              <button class="console-clear-btn" type="button" data-clear-log="tree">Clear</button>
+            </div>
+            <pre class="console-output" id="log-tree"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: JOB B — QUEUE (FIFO RIDE MATCHING)
+         ================================================================ -->
+    <section id="panel-queue" class="tab-panel" role="tabpanel" aria-labelledby="tab-queue">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Job B &bull; Slide 4, Slide 5 &amp; demoJobB()</p>
+          <h2 class="section-title">Ride Request Queue &mdash; Fair FIFO Matching</h2>
+          <p class="section-desc">
+            Backed by Java's <code>Queue&lt;String&gt; = new LinkedList&lt;&gt;()</code>.
+            Passengers join at the <strong>REAR</strong> via <code>offer()</code> and free drivers pick from the <strong>FRONT</strong> via <code>poll()</code> in O(1).
+          </p>
+        </div>
+        <div class="controls-group">
+          <span class="badge badge-blue">offer() O(1)</span>
+          <span class="badge badge-emerald">poll() O(1)</span>
+          <span class="badge badge-amber">peek() O(1)</span>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <div class="card">
+          <div class="controls-bar">
+            <div class="controls-group">
+              <button id="btn-queue-play-test1" class="btn btn-primary" type="button">&#9654; Play Test 1 Trace</button>
+              <button id="btn-queue-next-step" class="btn btn-soft btn-sm" type="button">Next Step</button>
+              <button id="btn-queue-reset" class="btn btn-sm" type="button">Reset</button>
+            </div>
+            <div class="controls-divider"></div>
+            <div class="controls-group">
+              <input id="queue-custom-input" class="input-text" type="text" placeholder="Custom (e.g. R6)" aria-label="Custom ride request ID" style="width: 130px;" />
+              <button id="btn-queue-offer" class="btn btn-sm" type="button">+ offer()</button>
+              <button id="btn-queue-poll" class="btn btn-amber btn-sm" type="button">Driver poll()</button>
+              <button id="btn-queue-peek" class="btn btn-sm" type="button">peek()</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="stepper-track" id="queue-stepper">
+              <button class="step-card" type="button" data-qstep="1">
+                <div class="step-card-num">STEP 1 &bull; offer()</div>
+                <div class="step-card-title">R1, R2, R3, R4 arrive</div>
+                <div class="step-card-sub">Enqueued at rear in arrival order</div>
+              </button>
+              <button class="step-card" type="button" data-qstep="2">
+                <div class="step-card-num">STEP 2 &bull; poll()</div>
+                <div class="step-card-title">D1 &amp; D2 become free</div>
+                <div class="step-card-sub">Matched: D1 &larr; R1, D2 &larr; R2</div>
+              </button>
+              <button class="step-card" type="button" data-qstep="3">
+                <div class="step-card-num">STEP 3 &bull; offer("R5")</div>
+                <div class="step-card-title">Request R5 arrives</div>
+                <div class="step-card-sub">Joins back (3rd): [R3, R4, R5]</div>
+              </button>
+            </div>
+
+            <div class="queue-lane-wrapper">
+              <div class="queue-pointers">
+                <span class="ptr-front">&larr; FRONT (poll / peek)</span>
+                <span id="queue-size-badge" class="badge badge-slate">Size: 0</span>
+                <span class="ptr-rear">REAR (offer) &larr;</span>
+              </div>
+              <div class="queue-track" id="queue-track" aria-live="polite"></div>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+                <strong style="font-size: 0.84rem; color: var(--ink-secondary);">Matched Drivers &amp; Passengers</strong>
+                <div class="controls-group">
+                  <button id="btn-queue-empty-poll" class="btn btn-danger-soft btn-sm" type="button">Edge: Free Driver on Empty</button>
+                  <button id="btn-queue-blank" class="btn btn-danger-soft btn-sm" type="button">Edge: Add Blank "  "</button>
+                </div>
+              </div>
+              <div class="matched-grid" id="queue-matched"></div>
+            </div>
+
+            <div id="queue-status" class="status-callout">
+              <span class="status-main">Press "Play Test 1 Trace" or click Step 1 &rarr; 2 &rarr; 3 to reproduce Slide 4.</span>
+              <span class="status-meta" id="queue-metrics">FIFO Order Preserved</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="code-panel" aria-label="Synchronized Java code for Job B">
+          <div class="code-header">
+            <span class="code-filename">
+              <span class="code-dots"><span></span><span></span><span></span></span>
+              MekongRideDemo.java &mdash; Job B (Queue)
+            </span>
+            <span class="badge badge-blue">Lines 131&ndash;163</span>
+          </div>
+          <div class="code-body" id="code-queue"></div>
+          <div class="console-box">
+            <div class="console-header">
+              <span>Live Java Console (Job B)</span>
+              <button class="console-clear-btn" type="button" data-clear-log="queue">Clear</button>
+            </div>
+            <pre class="console-output" id="log-queue"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: JOB C — STACK (LIFO REFUSED PARCELS)
+         ================================================================ -->
+    <section id="panel-stack" class="tab-panel" role="tabpanel" aria-labelledby="tab-stack">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Job C &bull; Slide 3, Slide 5 &amp; demoJobC()</p>
+          <h2 class="section-title">Refused Parcel Stack &mdash; LIFO Reverse Return Route</h2>
+          <p class="section-desc">
+            As the driver visits stops <code>A &rarr; B &rarr; C &rarr; D</code>, refused parcels are pushed onto a <code>Stack&lt;String&gt;</code>.
+            Popping them unwinds the exact reverse return route (<strong>D first, then B</strong>). Click any stop badge to customize which parcels are refused!
+          </p>
+        </div>
+        <div class="controls-group">
+          <span class="badge badge-blue">push() O(1)</span>
+          <span class="badge badge-amber">pop() O(1)</span>
+          <span class="badge badge-slate">peek() O(1)</span>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <div class="card">
+          <div class="controls-bar">
+            <div class="controls-group">
+              <button id="btn-stack-play-test2" class="btn btn-primary" type="button">&#9654; Play Test 2 Route</button>
+              <button id="btn-stack-step-out" class="btn btn-soft btn-sm" type="button">Step Outbound</button>
+              <button id="btn-stack-pop" class="btn btn-amber btn-sm" type="button">Return Next pop()</button>
+              <button id="btn-stack-peek" class="btn btn-sm" type="button">peek()</button>
+              <button id="btn-stack-reset" class="btn btn-sm" type="button">Reset Test 2</button>
+            </div>
+            <div class="controls-divider"></div>
+            <div class="controls-group">
+              <button id="btn-stack-all-delivered" class="btn btn-sm" type="button">Preset: All Delivered</button>
+              <button id="btn-stack-unsafe-pop" class="btn btn-danger-soft btn-sm" type="button">Edge: Unsafe pop()</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="stack-layout">
+              <div class="route-box">
+                <div class="route-header">
+                  <strong style="font-size: 0.88rem;">Outbound Delivery Route</strong>
+                  <span id="stack-phase-badge" class="badge badge-blue">Ready</span>
+                </div>
+                <div class="route-stops" id="stack-stops"></div>
+                <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+                  <input id="stack-manual-input" class="input-text" type="text" placeholder="Manual push (e.g. E)" aria-label="Manual parcel stop name" style="flex: 1;" />
+                  <button id="btn-stack-manual-push" class="btn btn-sm" type="button">+ push()</button>
+                </div>
+              </div>
+
+              <div class="stack-well-wrap">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <strong style="font-size: 0.88rem;">Refused Cargo Stack</strong>
+                  <span class="badge badge-amber">TOP &darr;</span>
+                </div>
+                <div class="stack-well" id="stack-well" aria-live="polite"></div>
+                <div style="text-align: center; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted); margin-top: 5px;">
+                  BOTTOM OF STACK
+                </div>
+                <div class="return-trail" id="stack-return-trail">
+                  Return order: (none yet)
+                </div>
+              </div>
+            </div>
+
+            <div id="stack-status" class="status-callout">
+              <span class="status-main">Test Data 2 loaded: Stops A (Delivered), B (Refused), C (Delivered), D (Refused).</span>
+              <span class="status-meta" id="stack-metrics">Stack size: 0</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="code-panel" aria-label="Synchronized Java code for Job C">
+          <div class="code-header">
+            <span class="code-filename">
+              <span class="code-dots"><span></span><span></span><span></span></span>
+              MekongRideDemo.java &mdash; Job C (Stack)
+            </span>
+            <span class="badge badge-blue">Lines 166&ndash;193</span>
+          </div>
+          <div class="code-body" id="code-stack"></div>
+          <div class="console-box">
+            <div class="console-header">
+              <span>Live Java Console (Job C)</span>
+              <button class="console-clear-btn" type="button" data-clear-log="stack">Clear</button>
+            </div>
+            <pre class="console-output" id="log-stack"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 5: THE TWIST — MIDDLE CANCELLATION (ARRAYLIST VS LINKEDLIST)
+         ================================================================ -->
+    <section id="panel-twist" class="tab-panel" role="tabpanel" aria-labelledby="tab-twist">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Task 5 &mdash; The Twist &bull; Slide 8 &amp; demoTwist()</p>
+          <h2 class="section-title">Middle Cancellation: ArrayList vs. LinkedList</h2>
+          <p class="section-desc">
+            After Job B, the waiting list is <code>[R3, R4, R5]</code>. When passenger <strong>R4 cancels from the middle</strong>,
+            compare how contiguous array memory must shift trailing elements left vs. how a linked list simply rewires pointers.
+          </p>
+        </div>
+        <label class="toggle-pill" for="twist-hashmap-toggle">
+          <input id="twist-hashmap-toggle" type="checkbox" />
+          + HashMap&lt;ID, Node&gt; (O(1) Total!)
+        </label>
+      </div>
+
+      <div class="workbench">
+        <div class="card">
+          <div class="controls-bar">
+            <div class="controls-group">
+              <button id="btn-twist-run" class="btn btn-primary" type="button">&#9654; Animate R4 Cancels</button>
+              <select id="twist-target-select" class="input-select" aria-label="Select passenger to cancel"></select>
+              <button id="btn-twist-reset" class="btn btn-sm" type="button">Reset [R3, R4, R5]</button>
+              <button id="btn-twist-rush" class="btn btn-soft btn-sm" type="button">Rush Hour (6 Riders)</button>
+            </div>
+            <div class="controls-divider"></div>
+            <div class="controls-group">
+              <button id="btn-twist-missing" class="btn btn-danger-soft btn-sm" type="button">Edge: Cancel R99 / R1</button>
+              <button id="btn-twist-empty" class="btn btn-danger-soft btn-sm" type="button">Edge: Empty List</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="twist-compare">
+              <!-- ArrayList Lane -->
+              <div class="memory-lane">
+                <div class="lane-top">
+                  <h3 class="lane-title">1. Array / ArrayList &mdash; Contiguous Memory Slots</h3>
+                  <div class="controls-group">
+                    <span class="badge badge-amber">Find: O(n)</span>
+                    <span class="badge badge-crimson">Remove / Shift: O(n)</span>
+                  </div>
+                </div>
+                <div class="array-slots" id="twist-array-slots"></div>
+                <div class="metrics-row">
+                  <div class="metric-tile">
+                    <div class="metric-label">Scan Steps</div>
+                    <div class="metric-val" id="metric-arr-find">0</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="metric-label">Elements Shifted Left</div>
+                    <div class="metric-val" id="metric-arr-shift">0</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="metric-label">Even with Known Index</div>
+                    <div class="metric-val" style="color: var(--crimson);">Still O(n)</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LinkedList Lane -->
+              <div class="memory-lane">
+                <div class="lane-top">
+                  <h3 class="lane-title" id="ll-lane-title">2. LinkedList &mdash; Node Pointer Rewiring</h3>
+                  <div class="controls-group">
+                    <span class="badge badge-amber" id="ll-find-badge">Find: O(n)</span>
+                    <span class="badge badge-emerald">Unlink: O(1)</span>
+                  </div>
+                </div>
+                <div class="linked-nodes" id="twist-linked-nodes"></div>
+                <div class="metrics-row">
+                  <div class="metric-tile">
+                    <div class="metric-label">Traversal / Lookup Steps</div>
+                    <div class="metric-val" id="metric-ll-find">0</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="metric-label">Elements Shifted</div>
+                    <div class="metric-val" id="metric-ll-shift" style="color: var(--emerald);">0</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="metric-label">Pointer Rewires</div>
+                    <div class="metric-val" id="metric-ll-rewire">0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="twist-status" class="status-callout">
+              <span class="status-main">Conclusion (Slide 8): Both take O(n) to search, but LinkedList unlinks in O(1) with zero shifting &mdash; and paired with a HashMap of nodes, cancellations become O(1) total!</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="code-panel" aria-label="Synchronized Java code for The Twist">
+          <div class="code-header">
+            <span class="code-filename">
+              <span class="code-dots"><span></span><span></span><span></span></span>
+              MekongRideDemo.java &mdash; The Twist
+            </span>
+            <span class="badge badge-blue">Lines 196&ndash;210</span>
+          </div>
+          <div class="code-body" id="code-twist"></div>
+          <div class="console-box">
+            <div class="console-header">
+              <span>Live Java Console (The Twist)</span>
+              <button class="console-clear-btn" type="button" data-clear-log="twist">Clear</button>
+            </div>
+            <pre class="console-output" id="log-twist"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 6: BIG O ANALYSIS, NEGATIVE TESTS & FULL JAVA CONSOLE
+         ================================================================ -->
+    <section id="panel-analysis" class="tab-panel" role="tabpanel" aria-labelledby="tab-analysis">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Task 4 &amp; Defensive Coding &bull; Slides 6, 7 &amp; demoNegativeTests()</p>
+          <h2 class="section-title">Big O Complexity, Limitations &amp; Negative Test Suite</h2>
+          <p class="section-desc">
+            Queue and Stack operations run in <strong>O(1)</strong> at their open ends, keeping dispatch and parcel returns fast even during heavy rain. Explore each structure's trade-off and run all 8 defensive edge-case tests from <code>MekongRideDemo.java</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-header">
+          <h3 class="card-title">Big O Complexity &amp; One Key Limitation Per Structure (Slide 7)</h3>
+          <span class="badge badge-blue">Task 4 &mdash; Analyze</span>
+        </div>
+        <div class="card-body">
+          <div class="bigo-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 15%;">Structure</th>
+                  <th style="width: 28%;">Main Operations</th>
+                  <th style="width: 15%;">Big O</th>
+                  <th>One Key Limitation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Tree</strong><br /><span style="color: var(--ink-muted); font-size: 0.78rem;">Job A</span></td>
+                  <td>
+                    <div class="op-list">
+                      <span>addChild()</span>
+                      <span>findDistrictOfCommune()</span>
+                      <span>known path of height h</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="op-list">
+                      <span class="badge badge-emerald">O(1)</span>
+                      <span class="badge badge-amber">O(n)</span>
+                      <span class="badge badge-blue">O(h)</span>
+                    </div>
+                  </td>
+                  <td>Searching for a commune without an index or parent pointer requires scanning branches &mdash; <strong>O(n)</strong> worst case.</td>
+                </tr>
+                <tr>
+                  <td><strong>Queue</strong><br /><span style="color: var(--ink-muted); font-size: 0.78rem;">Job B</span></td>
+                  <td>
+                    <div class="op-list">
+                      <span>offer() (enqueue)</span>
+                      <span>poll() (dequeue)</span>
+                      <span>peek() (front)</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="op-list">
+                      <span class="badge badge-emerald">O(1)</span>
+                      <span class="badge badge-emerald">O(1)</span>
+                      <span class="badge badge-emerald">O(1)</span>
+                    </div>
+                  </td>
+                  <td>Front/rear access only &mdash; removing a passenger in the middle (cancellations) is not supported directly and costs <strong>O(n)</strong>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Stack</strong><br /><span style="color: var(--ink-muted); font-size: 0.78rem;">Job C</span></td>
+                  <td>
+                    <div class="op-list">
+                      <span>push() (add refused)</span>
+                      <span>pop() (return stop)</span>
+                      <span>peek() (top)</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="op-list">
+                      <span class="badge badge-emerald">O(1)</span>
+                      <span class="badge badge-emerald">O(1)</span>
+                      <span class="badge badge-emerald">O(1)</span>
+                    </div>
+                  </td>
+                  <td>Top-only access &mdash; reaching a parcel buried deeper in the stack requires popping every item above it (<strong>O(n)</strong>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="scale-box">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <strong style="font-size: 0.88rem;">Heavy-Rain Scale Impact Simulator</strong>
+              <label for="scale-slider" style="display: inline-flex; align-items: center; gap: 10px; font-size: 0.84rem; font-weight: 600;">
+                Volume (n):
+                <input id="scale-slider" type="range" min="10" max="5000" step="10" value="500" style="accent-color: var(--mekong-blue); width: 170px;" />
+                <span id="scale-readout" class="badge badge-blue">n = 500</span>
+              </label>
+            </div>
+            <div class="scale-bars" id="scale-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Defensive Coding &amp; Negative Tests (demoNegativeTests)</h3>
+            <button id="btn-run-neg-all" class="btn btn-primary btn-sm" type="button">&#9654; Run All 8 Negative Tests</button>
+          </div>
+          <div class="card-body">
+            <div class="neg-grid" id="neg-grid"></div>
+          </div>
+        </div>
+
+        <aside class="code-panel" aria-label="Full MekongRideDemo.java console emulator">
+          <div class="code-header">
+            <span class="code-filename">
+              <span class="code-dots"><span></span><span></span><span></span></span>
+              MekongRideDemo.main() &mdash; Full Console Output
+            </span>
+            <div class="controls-group">
+              <button id="btn-console-run-main" class="btn btn-primary btn-sm" type="button" style="padding: 4px 10px; font-size: 0.74rem;">&#9654; Run main()</button>
+              <button id="btn-console-copy" class="console-clear-btn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="console-box" style="border-top: none;">
+            <pre class="console-output tall" id="log-main"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>Case 4: Who Gets the Next Ride? (MekongRide)</strong> &mdash; Sean Phirom (P2902712)</span>
+    <span>Synchronized directly with <code>MekongRideDemo.java</code> &amp; <code>MekongRide_Presentation.pptx</code></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
